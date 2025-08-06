@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国商品全球购 - Global Chinese Products</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Arial', sans-serif; }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .auth-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .auth-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 400px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover { color: black; }
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 2000;
+            overflow-y: auto;
+        }
+        .navbar-brand i { margin-right: 5px; }
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+        .btn { border-radius: 8px; }
+        .form-control { border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <!-- 语言选择器 -->
+    <div class="language-selector">
+        <select id="languageSelect" class="form-select form-select-sm">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="sw">Kiswahili</option>
+        </select>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <i class="fas fa-globe-asia"></i> 中国商品全球购
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home">首页</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#products">商品</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">关于我们</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">联系我们</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="loginBtn">
+                            <i class="fas fa-sign-in-alt"></i> 登录
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="registerBtn">
+                            <i class="fas fa-user-plus"></i> 注册
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="cartBtn">
+                            <i class="fas fa-shopping-cart"></i> 购物车 <span id="cartCount" class="badge bg-primary">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主页 -->
+    <section id="home" class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-4">欢迎来到中国商品全球购</h1>
+            <p class="lead mb-4">发现优质的中国商品，享受全球购物体验</p>
+            <a href="#products" class="btn btn-light btn-lg">开始购物</a>
+        </div>
+    </section>
+
+    <!-- 商品展示 -->
+    <section id="products" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">热门商品</h2>
+            <div class="row" id="productsContainer">
+                <!-- 商品将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">关于我们</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <h3>我们的使命</h3>
+                    <p>连接中国优质商品与全球消费者，为印度、非洲等地区的用户提供便捷的购物体验。</p>
+                </div>
+                <div class="col-md-6">
+                    <h3>我们的优势</h3>
+                    <ul>
+                        <li>正品保证</li>
+                        <li>全球配送</li>
+                        <li>多语言支持</li>
+                        <li>安全支付</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">联系我们</h2>
+            <div class="row">
+                <div class="col-md-6 mx-auto">
+                    <form>
+                        <div class="mb-3">
+                            <label for="contactName" class="form-label">姓名</label>
+                            <input type="text" class="form-control" id="contactName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactEmail" class="form-label">邮箱</label>
+                            <input type="email" class="form-control" id="contactEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactMessage" class="form-label">消息</label>
+                            <textarea class="form-control" id="contactMessage" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">发送消息</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 登录模态框 -->
+    <div id="loginModal" class="auth-modal">
+        <div class="auth-content">
+            <span class="close" id="closeLogin">&times;</span>
+            <h2>登录</h2>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label">邮箱</label>
+                    <input type="email" class="form-control" id="loginEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label for="loginPassword" class="form-label">密码</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">登录</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div id="registerModal" class="auth-modal">
+        <div class="auth-content">
+            <span class="close" id="closeRegister">&times;</span>
+            <h2>注册</h2>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label for="registerName" class="form-label">姓名</label>
+                    <input type="text" class="form-control" id="registerName" required>
+                </div>
+                <div class="mb-3">
+                    <label for="registerEmail" class="form-label">邮箱</label>
+                    <input type="email" class="form-control" id="registerEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label for="registerPassword" class="form-label">密码</label>
+                    <input type="password" class="form-control" id="registerPassword" required>
+                </div>
+                <div class="mb-3">
+                    <label for="registerCountry" class="form-label">国家</label>
+                    <select class="form-control" id="registerCountry" required>
+                        <option value="">选择国家</option>
+                        <option value="IN">印度</option>
+                        <option value="NG">尼日利亚</option>
+                        <option value="KE">肯尼亚</option>
+                        <option value="ZA">南非</option>
+                        <option value="GH">加纳</option>
+                        <option value="ET">埃塞俄比亚</option>
+                        <option value="TZ">坦桑尼亚</option>
+                        <option value="UG">乌干达</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 管理员登录模态框 -->
+    <div id="adminLoginModal" class="auth-modal">
+        <div class="auth-content">
+            <span class="close" id="closeAdminLogin">&times;</span>
+            <h2><i class="fas fa-lock"></i> 管理员登录</h2>
+            <form id="adminLoginForm">
+                <div class="mb-3">
+                    <label for="adminPassword" class="form-label">管理员密码</label>
+                    <input type="password" class="form-control" id="adminPassword" placeholder="请输入管理员密码" required>
+                </div>
+                <button type="submit" class="btn btn-danger w-100">管理员登录</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加商品模态框 -->
+    <div id="addProductModal" class="auth-modal">
+        <div class="auth-content">
+            <span class="close" id="closeAddProduct">&times;</span>
+            <h2><i class="fas fa-plus"></i> 添加商品</h2>
+            <form id="addProductForm">
+                <div class="mb-3">
+                    <label for="productName" class="form-label">商品名称</label>
+                    <input type="text" class="form-control" id="productName" required>
+                </div>
+                <div class="mb-3">
+                    <label for="productPrice" class="form-label">价格</label>
+                    <input type="number" class="form-control" id="productPrice" step="0.01" required>
+                </div>
+                <div class="mb-3">
+                    <label for="productDescription" class="form-label">商品描述</label>
+                    <textarea class="form-control" id="productDescription" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="productImage" class="form-label">商品图片</label>
+                    <input type="file" class="form-control" id="productImage" accept="image/*">
+                    <small class="text-muted">支持 JPG, PNG, GIF 格式，最大 5MB</small>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">添加商品</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 管理员面板 -->
+    <div id="adminPanel" class="admin-panel">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white">
+                        <h3><i class="fas fa-cog"></i> 管理员面板</h3>
+                        <div>
+                            <span class="me-3">欢迎，管理员</span>
+                            <button class="btn btn-light" id="closeAdmin">关闭</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action active" data-tab="stats">
+                            <i class="fas fa-chart-bar"></i> 统计概览
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" data-tab="users">
+                            <i class="fas fa-users"></i> 用户管理
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" data-tab="logins">
+                            <i class="fas fa-sign-in-alt"></i> 登录历史
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" data-tab="products">
+                            <i class="fas fa-box"></i> 商品管理
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div id="adminContent" class="p-3">
+                        <!-- 内容将通过JavaScript动态加载 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 全局变量
+        let currentUser = null;
+        let cart = [];
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let loginHistory = JSON.parse(localStorage.getItem('loginHistory')) || [];
+        let products = JSON.parse(localStorage.getItem('products')) || [
+            {
+                id: 1,
+                name: '智能手机',
+                price: 299.99,
+                image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPuaTjeS9nOa1geWkhDwvdGV4dD48L3N2Zz4=',
+                description: '高性能智能手机'
+            },
+            {
+                id: 2,
+                name: '无线耳机',
+                price: 89.99,
+                image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPuekuuS+i+WkjeWQjjwvdGV4dD48L3N2Zz4=',
+                description: '高品质无线耳机'
+            },
+            {
+                id: 3,
+                name: '智能手表',
+                price: 199.99,
+                image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPuaTjeS9nOa1geWkhDwvdGV4dD48L3N2Zz4=',
+                description: '多功能智能手表'
+            }
+        ];
+        let isAdminLoggedIn = false;
+        const ADMIN_PASSWORD = '12345678';
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            setupEventListeners();
+            checkAdminAccess();
+            updateAdminStats();
+        });
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 登录注册按钮
+            document.getElementById('loginBtn').addEventListener('click', showLoginModal);
+            document.getElementById('registerBtn').addEventListener('click', showRegisterModal);
+            
+            // 关闭模态框
+            document.getElementById('closeLogin').addEventListener('click', hideLoginModal);
+            document.getElementById('closeRegister').addEventListener('click', hideRegisterModal);
+            document.getElementById('closeAdminLogin').addEventListener('click', hideAdminLoginModal);
+            document.getElementById('closeAddProduct').addEventListener('click', hideAddProductModal);
+            
+            // 表单提交
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
+            document.getElementById('addProductForm').addEventListener('submit', handleAddProduct);
+            
+            // 管理员面板
+            document.getElementById('closeAdmin').addEventListener('click', hideAdminPanel);
+            
+            // 语言选择
+            document.getElementById('languageSelect').addEventListener('change', changeLanguage);
+
+            // 管理员面板标签切换
+            document.querySelectorAll('[data-tab]').forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabName = this.getAttribute('data-tab');
+                    switchAdminTab(tabName);
+                });
+            });
+        }
+
+        // 加载商品
+        function loadProducts() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = `
+                    <div class="col-md-4 mb-4">
+                        <div class="card product-card">
+                            <img src="${product.image}" class="card-img-top" alt="${product.name}" loading="lazy">
+                            <div class="card-body">
+                                <h5 class="card-title">${product.name}</h5>
+                                <p class="card-text">${product.description}</p>
+                                <p class="card-text"><strong>$${product.price}</strong></p>
+                                <button class="btn btn-primary" onclick="addToCart(${product.id})">
+                                    <i class="fas fa-cart-plus"></i> 加入购物车
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += productCard;
+            });
+        }
+
+        // 显示登录模态框
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        // 隐藏登录模态框
+        function hideLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        // 显示注册模态框
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'block';
+        }
+
+        // 隐藏注册模态框
+        function hideRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+        }
+
+        // 隐藏管理员登录模态框
+        function hideAdminLoginModal() {
+            document.getElementById('adminLoginModal').style.display = 'none';
+        }
+
+        // 显示添加商品模态框
+        function showAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'block';
+        }
+
+        // 隐藏添加商品模态框
+        function hideAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'none';
+            document.getElementById('addProductForm').reset();
+        }
+
+        // 处理登录
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                
+                // 记录登录历史
+                const loginRecord = {
+                    userId: user.id,
+                    userName: user.name,
+                    userEmail: user.email,
+                    loginTime: new Date().toISOString(),
+                    ip: '127.0.0.1',
+                    userAgent: navigator.userAgent
+                };
+                loginHistory.push(loginRecord);
+                localStorage.setItem('loginHistory', JSON.stringify(loginHistory));
+                
+                alert('登录成功！');
+                hideLoginModal();
+                updateUI();
+                updateAdminStats();
+            } else {
+                alert('邮箱或密码错误！');
+            }
+        }
+
+        // 处理管理员登录
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                alert('管理员登录成功！');
+                hideAdminLoginModal();
+                showAdminPanel();
+            } else {
+                alert('管理员密码错误！');
+            }
+        }
+
+        // 处理注册
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const country = document.getElementById('registerCountry').value;
+            
+            if (users.find(u => u.email === email)) {
+                alert('该邮箱已被注册！');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                country,
+                registerDate: new Date().toISOString(),
+                lastLogin: null,
+                loginCount: 0
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            alert('注册成功！');
+            hideRegisterModal();
+            updateAdminStats();
+        }
+
+        // 添加到购物车
+        function addToCart(productId) {
+            if (!currentUser) {
+                alert('请先登录！');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                cart.push(product);
+                updateCartCount();
+                alert('已添加到购物车！');
+            }
+        }
+
+        // 更新购物车数量
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+
+        // 更新UI
+        function updateUI() {
+            if (currentUser) {
+                document.getElementById('loginBtn').innerHTML = '<i class="fas fa-user"></i> ' + currentUser.name;
+                document.getElementById('registerBtn').innerHTML = '<i class="fas fa-sign-out-alt"></i> 退出';
+                document.getElementById('registerBtn').onclick = logout;
+            } else {
+                document.getElementById('loginBtn').innerHTML = '<i class="fas fa-sign-in-alt"></i> 登录';
+                document.getElementById('registerBtn').innerHTML = '<i class="fas fa-user-plus"></i> 注册';
+                document.getElementById('registerBtn').onclick = showRegisterModal;
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            currentUser = null;
+            cart = [];
+            updateCartCount();
+            updateUI();
+            alert('已退出登录！');
+        }
+
+        // 检查管理员访问
+        function checkAdminAccess() {
+            if (window.location.pathname === '/admin' || window.location.hash === '#admin') {
+                showAdminLoginModal();
+            }
+        }
+
+        // 显示管理员面板
+        function showAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'block';
+            loadAdminStats();
+            updateAdminStats();
+        }
+
+        // 隐藏管理员面板
+        function hideAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'none';
+            isAdminLoggedIn = false;
+        }
+
+        // 切换管理员标签
+        function switchAdminTab(tabName) {
+            if (!isAdminLoggedIn) {
+                alert('请先登录管理员！');
+                showAdminLoginModal();
+                return;
+            }
+
+            document.querySelectorAll('[data-tab]').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            switch(tabName) {
+                case 'users':
+                    loadAdminUsers();
+                    break;
+                case 'logins':
+                    loadAdminLogins();
+                    break;
+                case 'stats':
+                    loadAdminStats();
+                    break;
+                case 'products':
+                    loadAdminProducts();
+                    break;
+            }
+        }
+
+        // 加载管理员用户列表
+        function loadAdminUsers() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3>用户管理</h3>
+                    <button class="btn btn-success" onclick="exportUsers()">
+                        <i class="fas fa-download"></i> 导出用户数据
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>姓名</th>
+                                <th>邮箱</th>
+                                <th>国家</th>
+                                <th>注册时间</th>
+                                <th>最后登录</th>
+                                <th>登录次数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${users.map(user => `
+                                <tr>
+                                    <td>${user.id}</td>
+                                    <td>${user.name}</td>
+                                    <td>${user.email}</td>
+                                    <td>${getCountryName(user.country)}</td>
+                                    <td>${new Date(user.registerDate).toLocaleString()}</td>
+                                    <td>${user.lastLogin ? new Date(user.lastLogin).toLocaleString() : '从未登录'}</td>
+                                    <td>${user.loginCount || 0}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // 加载登录历史
+        function loadAdminLogins() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <h3>登录历史</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>用户ID</th>
+                                <th>用户名</th>
+                                <th>邮箱</th>
+                                <th>登录时间</th>
+                                <th>IP地址</th>
+                                <th>浏览器</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${loginHistory.slice(-50).reverse().map(login => `
+                                <tr>
+                                    <td>${login.userId}</td>
+                                    <td>${login.userName}</td>
+                                    <td>${login.userEmail}</td>
+                                    <td>${new Date(login.loginTime).toLocaleString()}</td>
+                                    <td>${login.ip}</td>
+                                    <td>${login.userAgent.split(' ')[0]}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // 加载统计信息
+        function loadAdminStats() {
+            const totalUsers = users.length;
+            const totalLogins = loginHistory.length;
+            const todayLogins = loginHistory.filter(login => {
+                const loginDate = new Date(login.loginTime);
+                const today = new Date();
+                return loginDate.toDateString() === today.toDateString();
+            }).length;
+
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <h3>统计信息</h3>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">总用户数</h5>
+                                <h2>${totalUsers}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">总登录次数</h5>
+                                <h2>${totalLogins}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">今日登录</h5>
+                                <h2>${todayLogins}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h4>用户分布</h4>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>国家</th>
+                                    <th>用户数量</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${getCountryStats()}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 加载商品管理
+        function loadAdminProducts() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3>商品管理</h3>
+                    <button class="btn btn-success" onclick="showAddProductModal()">
+                        <i class="fas fa-plus"></i> 添加商品
+                    </button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>图片</th>
+                                <th>商品名称</th>
+                                <th>价格</th>
+                                <th>描述</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${products.map(product => `
+                                <tr>
+                                    <td>${product.id}</td>
+                                    <td>
+                                        <img src="${product.image}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </td>
+                                    <td>${product.name}</td>
+                                    <td>$${product.price}</td>
+                                    <td>${product.description}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" onclick="editProduct(${product.id})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // 处理添加商品
+        function handleAddProduct(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const description = document.getElementById('productDescription').value;
+            const imageFile = document.getElementById('productImage').files[0];
+            
+            let imageData = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPuaTjeS9nOa1geWkhDwvdGV4dD48L3N2Zz4=';
+            
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imageData = e.target.result;
+                    saveProduct(name, price, description, imageData);
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                saveProduct(name, price, description, imageData);
+            }
+        }
+
+        // 保存商品
+        function saveProduct(name, price, description, imageData) {
+            const newProduct = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                description: description,
+                image: imageData
+            };
+            
+            products.push(newProduct);
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            alert('商品添加成功！');
+            hideAddProductModal();
+            loadAdminProducts();
+            loadProducts();
+        }
+
+        // 编辑商品
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                alert('商品不存在！');
+                return;
+            }
+            
+            const newName = prompt('请输入新的商品名称:', product.name);
+            if (newName === null) return;
+            
+            const newPrice = prompt('请输入新的价格:', product.price);
+            if (newPrice === null) return;
+            
+            const newDescription = prompt('请输入新的描述:', product.description);
+            if (newDescription === null) return;
+            
+            product.name = newName;
+            product.price = parseFloat(newPrice);
+            product.description = newDescription;
+            
+            localStorage.setItem('products', JSON.stringify(products));
+            alert('商品更新成功！');
+            loadAdminProducts();
+            loadProducts();
+        }
+
+        // 删除商品
+        function deleteProduct(productId) {
+            if (confirm('确定要删除这个商品吗？')) {
+                products = products.filter(p => p.id !== productId);
+                localStorage.setItem('products', JSON.stringify(products));
+                alert('商品删除成功！');
+                loadAdminProducts();
+                loadProducts();
+            }
+        }
+
+        // 更新管理员统计
+        function updateAdminStats() {
+            if (currentUser) {
+                const user = users.find(u => u.id === currentUser.id);
+                if (user) {
+                    user.lastLogin = new Date().toISOString();
+                    user.loginCount = (user.loginCount || 0) + 1;
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+            }
+        }
+
+        // 获取国家名称
+        function getCountryName(code) {
+            const countries = {
+                'IN': '印度',
+                'NG': '尼日利亚',
+                'KE': '肯尼亚',
+                'ZA': '南非',
+                'GH': '加纳',
+                'ET': '埃塞俄比亚',
+                'TZ': '坦桑尼亚',
+                'UG': '乌干达'
+            };
+            return countries[code] || code;
+        }
+
+        // 获取国家统计
+        function getCountryStats() {
+            const stats = {};
+            users.forEach(user => {
+                stats[user.country] = (stats[user.country] || 0) + 1;
+            });
+            
+            return Object.entries(stats).map(([country, count]) => `
+                <tr>
+                    <td>${getCountryName(country)}</td>
+                    <td>${count}</td>
+                </tr>
+            `).join('');
+        }
+
+        // 导出用户数据
+        function exportUsers() {
+            const dataStr = JSON.stringify(users, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'users.json';
+            link.click();
+        }
+
+        // 删除用户
+        function deleteUser(userId) {
+            if (confirm('确定要删除这个用户吗？')) {
+                users = users.filter(user => user.id !== userId);
+                localStorage.setItem('users', JSON.stringify(users));
+                loadAdminUsers();
+                updateAdminStats();
+            }
+        }
+
+        // 切换语言
+        function changeLanguage() {
+            const language = document.getElementById('languageSelect').value;
+            console.log('Language changed to:', language);
+        }
+    </script>
+</body>
+</html>
